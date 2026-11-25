@@ -61,3 +61,17 @@ old-portfolio/
 - **Created**: September 2025
 - **Status**: Archived & Self-Contained Static Site
 - **Current Portfolio**: [github.com/kuberbassi/kuberbassi-portfolio](https://github.com/kuberbassi/kuberbassi-portfolio)
+
+---
+
+## Setup
+
+No packages or build tools needed (plain HTML/CSS/JS).
+
+```bash
+git clone https://github.com/kuberbassi/old-portfolio.git
+cd old-portfolio
+
+# Open index.html directly, or run a local static server:
+npx serve .
+```
