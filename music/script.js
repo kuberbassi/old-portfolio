@@ -107,25 +107,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initPreloader();
 
+    const isFinePointer = window.matchMedia("(pointer: fine)").matches;
+
     // --- Glitch Grid Canvas Background ---
     const canvas = document.getElementById('glitch-grid-canvas');
     if (canvas) {
         const ctx = canvas.getContext('2d');
-        let width = canvas.width = window.innerWidth;
-        let height = canvas.height = window.innerHeight;
+        let width = window.innerWidth;
+        let height = window.innerHeight;
         let points = [];
         let mouse = { x: width / 2, y: height / 2, radius: 100 };
         class Point {
             constructor(x, y) { this.x = x; this.y = y; this.originalX = x; this.originalY = y; }
             update() {
                 const dx = this.x - mouse.x; const dy = this.y - mouse.y; const dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist < mouse.radius) { const force = (mouse.radius - dist) / mouse.radius; this.x += (dx / dist) * force * 2; this.y += (dy / dist) * force * 2; }
+                if (isFinePointer && dist > 0 && dist < mouse.radius) { const force = (mouse.radius - dist) / mouse.radius; this.x += (dx / dist) * force * 2; this.y += (dy / dist) * force * 2; }
                 this.x += (this.originalX - this.x) * 0.1; this.y += (this.originalY - this.y) * 0.1;
                 if (Math.random() < 0.005) { this.x += (Math.random() - 0.5) * 10; this.y += (Math.random() - 0.5) * 10; }
             }
         }
         function initGrid() {
-            width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; points = []; const gridSize = 30;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            points = [];
+            const gridSize = width < 768 ? 42 : 30;
             for (let x = 0; x < width + gridSize; x += gridSize) { for (let y = 0; y < height + gridSize; y += gridSize) { points.push(new Point(x, y)); } }
         }
         function animateGrid() {
@@ -133,39 +142,45 @@ document.addEventListener('DOMContentLoaded', () => {
                 ctx.clearRect(0, 0, width, height);
                 points.forEach(p => {
                     p.update(); ctx.beginPath(); ctx.arc(p.x, p.y, 1, 0, Math.PI * 2);
-                    const dx = p.x - mouse.x; const dy = p.y - mouse.y; const dist = Math.sqrt(dx * dx + dy * dy); const intensity = Math.max(0, 1 - dist / 200);
+                    const dx = p.x - mouse.x; const dy = p.y - mouse.y; const dist = Math.sqrt(dx * dx + dy * dy); const intensity = isFinePointer ? Math.max(0, 1 - dist / 200) : 0.15;
                     if (intensity > 0.5 && Math.random() < 0.1) { ctx.fillStyle = `rgba(255, 0, 51, ${intensity})`; } else { ctx.fillStyle = `rgba(163, 163, 163, ${0.2 + intensity * 0.5})`; }
                     ctx.fill();
                 });
             }
             requestAnimationFrame(animateGrid);
         }
-        initGrid(); animateGrid(); window.addEventListener('resize', initGrid); window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        initGrid(); animateGrid();
+        window.addEventListener('resize', initGrid);
+        if (isFinePointer) {
+            window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        }
     }
 
     // --- Custom Cursor ---
     const cursor = document.querySelector('.cursor');
-    if (window.matchMedia("(pointer: fine)").matches) {
+    if (isFinePointer && cursor) {
         window.addEventListener('mousemove', e => {
             gsap.to(cursor, { duration: 0.3, x: e.clientX, y: e.clientY, ease: 'power2.out' });
         });
     } else { if (cursor) cursor.style.display = 'none'; }
 
     // --- Magnetic Elements ---
-    document.querySelectorAll('.magnetic').forEach(el => {
-        el.addEventListener('mousemove', e => {
-            const rect = el.getBoundingClientRect();
-            gsap.to(el, { x: (e.clientX - rect.left - rect.width / 2) * 0.3, y: (e.clientY - rect.top - rect.height / 2) * 0.3, duration: 0.5, ease: 'power2.out' });
+    if (isFinePointer) {
+        document.querySelectorAll('.magnetic').forEach(el => {
+            el.addEventListener('mousemove', e => {
+                const rect = el.getBoundingClientRect();
+                gsap.to(el, { x: (e.clientX - rect.left - rect.width / 2) * 0.3, y: (e.clientY - rect.top - rect.height / 2) * 0.3, duration: 0.5, ease: 'power2.out' });
+            });
+            el.addEventListener('mouseleave', () => {
+                gsap.to(el, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.5)' });
+            });
         });
-        el.addEventListener('mouseleave', () => {
-            gsap.to(el, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.5)' });
-        });
-    });
+    }
 
     // --- OnePlus Glitch Effect (FIXED) ---
     function applyGlitchRed() {
         document.querySelectorAll(
-            '.logo, .header-tagline span, main h1, main h2, main h3, main h4, main p, main li, main a:not(.hub-button):not(.hub-button *), main span'
+            '.logo, .header-tagline span, main h1, main h2, main h3, main h4, main p:not(.copyright-text), main li, main a:not(.hub-button):not(.hub-button *):not(.catalogue-item), main span'
         ).forEach(element => {
             if (element.closest('.video-item')) return;
             if (element.classList.contains('glitch-processed')) return;
@@ -196,8 +211,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (theme === 'light') {
             ScrollTrigger.create({
                 trigger: section,
-                start: 'top 10%',
-                end: 'bottom 10%',
+                start: () => `top ${header ? Math.round(header.offsetHeight * 0.6) : 40}px`,
+                end: () => `bottom ${header ? Math.round(header.offsetHeight * 0.6) : 40}px`,
                 onEnter: () => header.classList.add('header-inverted'),
                 onLeaveBack: () => header.classList.remove('header-inverted'),
                 onLeave: () => header.classList.remove('header-inverted'),
@@ -205,6 +220,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     });
+
+    window.addEventListener('resize', () => ScrollTrigger.refresh());
 
     // --- Dot Nav Active State ---
     gsap.utils.toArray('section').forEach(section => {
@@ -253,8 +270,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // --- SCROLL LOGIC ---
             let x = 0;
-            const wrapperWidth = catalogueWrapper.scrollWidth / 2;
+            let wrapperWidth = catalogueWrapper.scrollWidth / 2;
             const allCatalogueItems = gsap.utils.toArray('.catalogue-item');
+
+            const updateWrapperWidth = () => {
+                const measured = catalogueWrapper.scrollWidth / 2;
+                if (measured > 0) wrapperWidth = measured;
+            };
+            window.addEventListener('resize', updateWrapperWidth);
 
             // Desktop mouse variables
             let mouseVelocity = 0;
@@ -263,26 +286,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Mobile/Tablet touch variables
             let isDragging = false;
+            let hasDragged = false;
             let startX = 0;
             let startScrollX = 0;
             let dragVelocity = 0;
             let lastX = 0;
 
             // Desktop mouse listeners
-            musicCatalogue.addEventListener('mousemove', e => {
-                if (isDragging) return; // Don't run if user is dragging
-                const rect = musicCatalogue.getBoundingClientRect();
-                const mouseX = e.clientX - rect.left;
-                const normalizedX = (mouseX / rect.width) * 2 - 1;
-                mouseVelocity = normalizedX * 30; // 30 is max velocity
-            });
-            musicCatalogue.addEventListener('mouseleave', () => {
-                mouseVelocity = 0;
-            });
+            if (isFinePointer) {
+                musicCatalogue.addEventListener('mousemove', e => {
+                    if (isDragging) return;
+                    const rect = musicCatalogue.getBoundingClientRect();
+                    const mouseX = e.clientX - rect.left;
+                    const normalizedX = (mouseX / rect.width) * 2 - 1;
+                    mouseVelocity = normalizedX * 30;
+                });
+                musicCatalogue.addEventListener('mouseleave', () => {
+                    mouseVelocity = 0;
+                });
+            }
 
             // Mobile/Tablet touch listeners
             musicCatalogue.addEventListener('touchstart', e => {
                 isDragging = true;
+                hasDragged = false;
                 startX = e.touches[0].clientX;
                 startScrollX = x;
                 mouseVelocity = 0;
@@ -295,47 +322,57 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!isDragging) return;
                 const currentX = e.touches[0].clientX;
                 const deltaX = currentX - startX;
+                if (Math.abs(deltaX) > 8) hasDragged = true;
                 x = startScrollX + deltaX;
                 dragVelocity = currentX - lastX;
                 lastX = currentX;
-                gsap.set(catalogueWrapper, { x }); // Update position during drag
+                gsap.set(catalogueWrapper, { x });
             }, { passive: true });
 
             musicCatalogue.addEventListener('touchend', () => {
                 isDragging = false;
                 catalogueWrapper.style.willChange = 'auto';
+                setTimeout(() => { hasDragged = false; }, 120);
             });
 
-            // Hover listeners for all items
-            allCatalogueItems.forEach(item => {
-                item.addEventListener('mouseenter', () => {
-                    if (isDragging) return;
-                    isHoveringItem = true;
-                    mouseVelocity = 0;
-                    gsap.to(item, { scale: 1.12, boxShadow: "0 16px 48px 0 rgba(255,0,51,0.18)", filter: "brightness(1.08) saturate(1.1)", duration: 0.4, ease: "power2.out" });
-                    allCatalogueItems.forEach(otherItem => { if (otherItem !== item) gsap.to(otherItem, { scale: 0.9, opacity: 0.5, duration: 0.4, ease: 'power2.out' }); });
-                });
-                item.addEventListener('mouseleave', () => {
-                    isHoveringItem = false;
-                    gsap.to(allCatalogueItems, { scale: 1, opacity: 1, boxShadow: "0 10px 30px rgba(0, 0, 0, 0.5)", filter: "brightness(1) saturate(1)", duration: 0.4, ease: 'power2.out' });
-                });
+            // Prevent accidental link open when user swiped horizontally
+            catalogueWrapper.addEventListener('click', e => {
+                if (hasDragged) {
+                    e.preventDefault();
+                }
             });
+
+            // Hover listeners for fine-pointer devices only
+            if (isFinePointer) {
+                allCatalogueItems.forEach(item => {
+                    item.addEventListener('mouseenter', () => {
+                        if (isDragging) return;
+                        isHoveringItem = true;
+                        mouseVelocity = 0;
+                        gsap.to(item, { scale: 1.12, boxShadow: "0 16px 48px 0 rgba(255,0,51,0.18)", filter: "brightness(1.08) saturate(1.1)", duration: 0.4, ease: "power2.out" });
+                        allCatalogueItems.forEach(otherItem => { if (otherItem !== item) gsap.to(otherItem, { scale: 0.9, opacity: 0.5, duration: 0.4, ease: 'power2.out' }); });
+                    });
+                    item.addEventListener('mouseleave', () => {
+                        isHoveringItem = false;
+                        gsap.to(allCatalogueItems, { scale: 1, opacity: 1, boxShadow: "0 10px 30px rgba(0, 0, 0, 0.5)", filter: "brightness(1) saturate(1)", duration: 0.4, ease: 'power2.out' });
+                    });
+                });
+            }
 
             // Main animation ticker
             gsap.ticker.add(() => {
                 if (!isHoveringItem && !isDragging) {
                     if (Math.abs(dragVelocity) > 0.1) {
-                        // Apply momentum from drag
                         x += dragVelocity;
-                        dragVelocity *= 0.92; // Friction
+                        dragVelocity *= 0.92;
                     } else {
-                        // Apply mouse or idle velocity
                         x -= mouseVelocity || idleVelocity;
                     }
                 }
-                // Infinite loop logic
-                if (x < -wrapperWidth) x += wrapperWidth;
-                if (x > 0) x -= wrapperWidth;
+                if (wrapperWidth > 0) {
+                    if (x < -wrapperWidth) x += wrapperWidth;
+                    if (x > 0) x -= wrapperWidth;
+                }
                 gsap.set(catalogueWrapper, { x });
             });
 
@@ -343,7 +380,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!document.querySelector('.catalogue-guidance')) {
                 const guidance = document.createElement('div');
                 guidance.className = 'catalogue-guidance';
-                guidance.innerHTML = `<div class="arrow-left"></div><span class="guidance-text">Hover or drag to explore</span><div class="arrow-right"></div>`;
+                const label = isFinePointer ? 'Hover or drag to explore' : 'Swipe to explore';
+                guidance.innerHTML = `<div class="arrow-left"></div><span class="guidance-text">${label}</span><div class="arrow-right"></div>`;
                 musicCatalogue.appendChild(guidance);
             }
         } catch (error) {

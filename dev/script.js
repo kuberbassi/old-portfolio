@@ -9,9 +9,11 @@ document.addEventListener('DOMContentLoaded', () => {
         yearEl.textContent = yr > 2025 ? `2025-${String(yr).slice(-2)}` : '2025';
     }
 
+    const isFinePointer = window.matchMedia("(pointer: fine)").matches;
+
     // --- SETUP FUNCTIONS ---
     setupInteractiveText();
-    setupMobileNav(); // <-- New function for the mobile menu
+    setupMobileNav();
     renderProjects();
     setupInteractiveImage();
     setupScrollBasedAnimations();
@@ -38,11 +40,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- FUNCTION DEFINITIONS ---
 
-    // NEW FUNCTION FOR MOBILE NAVIGATION
+    // MOBILE NAVIGATION
     function setupMobileNav() {
         const toggleButton = document.querySelector('.mobile-nav-toggle');
         const mobileNav = document.querySelector('.mobile-nav');
-        const navLinks = document.querySelectorAll('.mobile-nav-link');
+        const navLinks = document.querySelectorAll('.mobile-nav-link, .mobile-nav-cta');
 
         if (!toggleButton || !mobileNav) return;
 
@@ -51,13 +53,17 @@ document.addEventListener('DOMContentLoaded', () => {
             toggleButton.classList.remove('is-active');
             mobileNav.classList.remove('is-active');
             document.body.classList.remove('no-scroll');
+            toggleButton.setAttribute('aria-expanded', 'false');
+            toggleButton.setAttribute('aria-label', 'Open navigation');
         };
 
         // Toggle menu on button click
         toggleButton.addEventListener('click', () => {
-            toggleButton.classList.toggle('is-active');
-            mobileNav.classList.toggle('is-active');
-            document.body.classList.toggle('no-scroll');
+            const isOpen = toggleButton.classList.toggle('is-active');
+            mobileNav.classList.toggle('is-active', isOpen);
+            document.body.classList.toggle('no-scroll', isOpen);
+            toggleButton.setAttribute('aria-expanded', String(isOpen));
+            toggleButton.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
         });
 
         // Close menu if a link is clicked
@@ -71,12 +77,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 closeMenu();
             }
         });
+
+        // Close menu on Escape or when resizing to desktop
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && mobileNav.classList.contains('is-active')) {
+                closeMenu();
+            }
+        });
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 900 && mobileNav.classList.contains('is-active')) {
+                closeMenu();
+            }
+        });
     }
 
     function createFloatingSymbols() {
         const symbols = ['{}', '/>', ';', '+', '0', '1', 'Σ', '>', '<', '#', '&', '*', '@', '$', '%'];
+        const isCompact = window.innerWidth < 768;
         document.querySelectorAll('.symbol-container').forEach(container => {
-            const symbolCount = container.parentElement.id === 'hero' ? 30 : 10;
+            const symbolCount = container.parentElement.id === 'hero' ? (isCompact ? 14 : 30) : (isCompact ? 6 : 10);
             for (let i = 0; i < symbolCount; i++) {
                 const span = document.createElement('span');
                 span.classList.add('floating-symbol');
@@ -91,6 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function setupParallax() {
+        if (!isFinePointer) return;
         const parallaxLayers = {
             '.hero-blob': 25,
             '.hero-graphic': 50,
@@ -117,6 +137,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function splitWordsAndChars(text) {
+        return text.split(/\s+/).map(word => {
+            const chars = word.split("").map(char => `<span class="char">${char}</span>`).join("");
+            return `<span class="word">${chars}</span>`;
+        }).join(" ");
+    }
+
     function setupInteractiveText(scope = document) {
         scope.querySelectorAll(".interactive-text").forEach(element => {
             if (element.classList.contains('js-processed')) return;
@@ -125,16 +152,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (lines.length > 0) {
                 lines.forEach(line => {
                     const originalText = line.textContent.trim();
-                    line.innerHTML = originalText.split("").map(char => `<span class="char">${char === ' ' ? '&nbsp;' : char}</span>`).join("");
+                    line.innerHTML = splitWordsAndChars(originalText);
                 });
             } else {
                 const originalText = element.textContent.trim();
-                element.innerHTML = originalText.split("").map(char => `<span class="char">${char === ' ' ? '&nbsp;' : char}</span>`).join("");
+                element.innerHTML = splitWordsAndChars(originalText);
             }
-            gsap.utils.toArray(element.querySelectorAll('.char')).forEach(char => {
-                char.addEventListener('mouseenter', () => gsap.to(char, { y: -5, scale: 1.2, duration: 0.3, ease: 'power3.out' }));
-                char.addEventListener('mouseleave', () => gsap.to(char, { y: 0, scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)' }));
-            });
+            if (isFinePointer) {
+                gsap.utils.toArray(element.querySelectorAll('.char')).forEach(char => {
+                    char.addEventListener('mouseenter', () => gsap.to(char, { y: -5, scale: 1.2, duration: 0.3, ease: 'power3.out' }));
+                    char.addEventListener('mouseleave', () => gsap.to(char, { y: 0, scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)' }));
+                });
+            }
         });
     }
 
@@ -351,7 +380,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function setupCardHoverEffects() {
+        if (!isFinePointer) return;
         document.querySelectorAll('.project-card').forEach(card => {
+            if (card.dataset.hoverBound) return;
+            card.dataset.hoverBound = 'true';
             card.addEventListener('mouseenter', () => {
                 gsap.to(card, { y: -10, duration: 0.4, ease: 'power3.out' });
             });
@@ -365,12 +397,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const mainHeader = document.querySelector('.main-header');
         if (!mainHeader) return;
         const darkSections = gsap.utils.toArray('.bg-dark');
-        const headerHeight = mainHeader.offsetHeight;
         darkSections.forEach(section => {
             ScrollTrigger.create({
                 trigger: section,
-                start: `top ${headerHeight}px`,
-                end: `bottom ${headerHeight}px`,
+                start: () => `top ${mainHeader.offsetHeight}px`,
+                end: () => `bottom ${mainHeader.offsetHeight}px`,
                 onEnter: () => mainHeader.classList.add('header-is-inverted'),
                 onLeave: () => mainHeader.classList.remove('header-is-inverted'),
                 onEnterBack: () => mainHeader.classList.add('header-is-inverted'),
@@ -380,6 +411,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function setupInteractiveImage() {
+        if (!isFinePointer) return;
         const imageContainer = document.querySelector('.floating-image-container');
         if (!imageContainer) return;
         imageContainer.addEventListener('mousemove', (e) => {
@@ -445,9 +477,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function setupCustomCursor() {
         const cursorOutline = document.querySelector('.cursor-outline');
         const cursorDot = document.querySelector('.cursor-dot');
+        const ambientLight = document.getElementById('ambient-light');
         if (!cursorOutline || !cursorDot) return;
         // Only run on non-touch devices
-        if (window.matchMedia("(pointer: fine)").matches) {
+        if (isFinePointer) {
             gsap.set([cursorOutline, cursorDot], { xPercent: -50, yPercent: -50 });
             window.addEventListener('mousemove', e => {
                 gsap.to(cursorDot, { duration: 0.2, x: e.clientX, y: e.clientY });
@@ -458,9 +491,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 el.addEventListener('mouseleave', () => gsap.to(cursorOutline, { scale: 1, duration: 0.3 }));
             });
         } else {
-            // Hide custom cursor on touch devices
+            // Hide custom cursor & ambient light on touch devices
             cursorOutline.style.display = 'none';
             cursorDot.style.display = 'none';
+            if (ambientLight) ambientLight.style.display = 'none';
         }
     }
 });

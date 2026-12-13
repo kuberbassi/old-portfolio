@@ -22,6 +22,11 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    overflow-x: clip;
 }
 
 html.lenis {
@@ -36,8 +41,9 @@ body {
     background-color: var(--color-dark);
     color: var(--color-light);
     font-family: var(--font-main);
-    overflow-x: hidden;
+    overflow-x: clip;
     cursor: none;
+    touch-action: manipulation;
 }
 
 img,
@@ -84,11 +90,10 @@ video {
 /* --- Canvas Background --- */
 #glitch-grid-canvas {
     position: fixed;
-    top: 0;
-    left: 0;
+    inset: 0;
     z-index: -1;
-    width: 100vw !important;
-    height: 100vh !important;
+    width: 100%;
+    height: 100%;
 }
 
 /* --- Preloader --- */
@@ -104,7 +109,8 @@ video {
     position: absolute;
     left: 0;
     width: 100%;
-    height: 50vh;
+    height: 51vh;
+    height: 51dvh;
     background-color: var(--color-dark);
     will-change: transform;
 }
@@ -168,10 +174,11 @@ video {
     top: 0;
     left: 0;
     width: 100%;
-    padding: var(--space-header-py) var(--space-section-px);
+    padding: var(--space-header-py) max(var(--space-section-px), env(safe-area-inset-right)) var(--space-header-py) max(var(--space-section-px), env(safe-area-inset-left));
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.75rem;
     z-index: 100;
     font-size: 0.8rem;
     text-transform: uppercase;
@@ -191,6 +198,7 @@ video {
     font-weight: 700;
     text-decoration: none;
     color: inherit;
+    white-space: nowrap;
 }
 
 .header-tagline {
@@ -206,12 +214,14 @@ video {
     align-items: center;
     width: 44px;
     height: 44px;
+    flex-shrink: 0;
     border-radius: 50%;
     text-decoration: none;
     margin: 0 auto;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     color: var(--color-ui-grey);
     transition: all 0.4s cubic-bezier(0.2, 1, 0.2, 1);
 }
@@ -237,7 +247,7 @@ video {
 .dot-nav {
     position: fixed;
     z-index: 100;
-    right: 1.5rem;
+    right: 1rem;
     top: 0;
     bottom: 0;
     margin-top: auto;
@@ -250,30 +260,39 @@ video {
 }
 
 .dot-nav li {
-    margin: 1.5rem 0;
+    margin: 0.65rem 0;
 }
 
 .dot-link {
-    display: block;
-    width: 12px;
-    height: 12px;
-    background-color: var(--color-ui-grey);
-    border-radius: 50%;
-    transition: background-color 0.3s, transform 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
     position: relative;
 }
 
-.dot-link.active,
-.dot-link:hover {
+.dot-link::before {
+    content: '';
+    display: block;
+    width: 11px;
+    height: 11px;
+    background-color: var(--color-ui-grey);
+    border-radius: 50%;
+    transition: background-color 0.3s, transform 0.3s;
+}
+
+.dot-link.active::before,
+.dot-link:hover::before {
     background-color: var(--color-accent);
-    transform: scale(1.5);
+    transform: scale(1.45);
 }
 
 .dot-link::after {
     content: attr(data-tooltip);
     position: absolute;
     top: 50%;
-    right: 150%;
+    right: 130%;
     transform: translateY(-50%);
     background: var(--color-light);
     color: var(--color-dark);
@@ -281,17 +300,17 @@ video {
     border-radius: 4px;
     white-space: nowrap;
     opacity: 0;
-    transition: opacity 0.3s, transform 0.3s;
+    transition: opacity 0.3s, right 0.3s;
     pointer-events: none;
 }
 
 .dot-link:hover::after {
     opacity: 1;
-    right: 200%;
+    right: 155%;
 }
 
-.dot-link:active {
-    transform: scale(1.8);
+.dot-link:active::before {
+    transform: scale(1.65);
     background-color: var(--color-light);
 }
 
@@ -303,6 +322,7 @@ video {
 section {
     width: 100%;
     min-height: 100vh;
+    min-height: 100dvh;
     padding: var(--space-section-py) var(--space-section-px);
     position: relative;
     display: flex;
@@ -345,11 +365,13 @@ section {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-size: 30vw;
+    font-size: clamp(5rem, 26vw, 24rem);
     font-weight: 700;
     color: rgba(255, 255, 255, 0.1);
     z-index: 1;
     pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
 }
 
 .hero-content {
@@ -456,22 +478,23 @@ section {
 
 .video-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .video-item iframe {
     width: 100%;
-    height: 100%;
-    border-radius: 8px;
+    height: auto;
+    border-radius: 10px;
     border: 1px solid #ddd;
     aspect-ratio: 16 / 9;
 }
 
 .video-item h3 {
     margin-top: 1rem;
-    font-size: 1.2rem;
+    font-size: clamp(0.95rem, 2vw, 1.2rem);
     font-weight: 500;
+    line-height: 1.4;
 }
 
 /* --- Music Section (#music) --- */
@@ -486,6 +509,7 @@ section {
     position: absolute;
     inset: 0;
     overflow: hidden;
+    touch-action: pan-y;
 }
 
 .catalogue-wrapper {
@@ -566,30 +590,49 @@ section {
 }
 
 .contact-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0.6rem 1.5rem;
     font-size: var(--font-size-lg);
-    margin-top: 2rem;
+    margin-top: 1.75rem;
     text-transform: uppercase;
     text-decoration: none;
     color: inherit;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    transition: border-color 0.3s, color 0.3s, background-color 0.3s;
+}
+
+.contact-link:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
 }
 
 .contact-bottom {
     position: absolute;
-    bottom: 3rem;
+    bottom: max(2.5rem, env(safe-area-inset-bottom));
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1.5rem;
+    gap: 1.25rem;
 }
 
 .social-links {
     display: flex;
-    gap: 2rem;
+    gap: 1.75rem;
 }
 
 .social-links a {
     color: var(--color-light);
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
     transition: color 0.3s;
 }
 
@@ -609,11 +652,42 @@ section {
 }
 
 /* ==========================================================================
-   5. MEDIA QUERIES (RESPONSIVE)
+   5. TOUCH & ACCESSIBILITY
+   ========================================================================== */
+*:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+}
+
+@media (hover: none), (pointer: coarse) {
+    body {
+        cursor: auto;
+    }
+
+    .cursor,
+    .dot-link::after {
+        display: none !important;
+    }
+}
+
+/* ==========================================================================
+   6. MEDIA QUERIES (RESPONSIVE)
    ========================================================================== */
 
 /* --- Large Desktops (up to 1200px) --- */
 @media (max-width: 1200px) {
+    .catalogue-item {
+        width: 240px;
+        height: 240px;
+    }
+}
+
+/* --- Specific Tablet Styles (601px to 1024px) --- */
+@media (min-width: 601px) and (max-width: 1024px) {
+    #music {
+        min-height: clamp(420px, 60dvh, 620px);
+    }
+
     .catalogue-item {
         width: 220px;
         height: 220px;
@@ -625,29 +699,20 @@ section {
     .video-grid {
         grid-template-columns: 1fr;
     }
-}
 
-/* Add this new block to your style.css file */
-
-/* --- Specific Tablet Styles (up to 1024px) --- */
-@media (min-width: 601px) and (max-width: 1024px) {
-    #music {
-        min-height: 60vh;
-        /* Reduces the section height to 60% of the screen height */
-    }
-
-    .catalogue-item {
-        width: 220px;
-        height: 220px;
+    #videos {
+        min-height: auto;
+        padding: 5rem var(--space-section-px);
     }
 }
 
-/* --- Tablets (up to 768px) --- */
+/* --- Tablets & Smaller (up to 768px) --- */
 @media (max-width: 768px) {
     .main-header {
         flex-direction: row;
         justify-content: space-between;
         align-items: center;
+        padding: 0.9rem max(1.25rem, env(safe-area-inset-right)) 0.9rem max(1.25rem, env(safe-area-inset-left));
     }
 
     .header-tagline {
@@ -655,9 +720,24 @@ section {
     }
 
     .hub-button {
-        width: 38px;
-        height: 38px;
+        width: 44px;
+        height: 44px;
         margin: 0;
+    }
+
+    #hero {
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        text-align: center;
+        padding-top: 5.5rem;
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+
+    .hero-content {
+        position: relative;
+        bottom: auto;
+        padding: 0;
     }
 
     .hero-grid {
@@ -672,52 +752,70 @@ section {
     .grid-item:last-child ul {
         text-align: center;
     }
+
+    .scroll-down-indicator {
+        display: none;
+    }
+
+    .dot-nav {
+        top: auto;
+        bottom: max(0.85rem, env(safe-area-inset-bottom));
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: auto;
+        padding: 0.25rem 0.65rem;
+        margin: 0;
+        border-radius: 999px;
+        background: rgba(15, 15, 15, 0.78);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        display: flex;
+        justify-content: center;
+    }
+
+    .dot-nav ul {
+        display: flex;
+        flex-direction: row;
+        gap: 0.35rem;
+    }
+
+    .dot-nav li {
+        margin: 0;
+    }
+
+    #contact {
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
 }
 
 /* --- Mobile Phones (up to 600px) --- */
 @media (max-width: 600px) {
-    body {
-        cursor: auto;
-    }
-
     .main-header {
-        padding: 0.75rem 1rem;
-        background-color: transparent;
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
+        padding: 0.75rem max(1rem, env(safe-area-inset-right)) 0.75rem max(1rem, env(safe-area-inset-left));
     }
 
     .logo {
-        flex-basis: auto;
-        margin-right: 1rem;
-    }
-
-    .hub-button {
-        flex-shrink: 0;
+        flex: 0 1 auto;
+        font-size: clamp(1.05rem, 4.8vw, 1.35rem);
+        margin-right: 0.75rem;
     }
 
     section {
-        padding-left: 1rem;
-        padding-right: 1rem;
+        padding-left: 1.15rem;
+        padding-right: 1.15rem;
     }
 
     #hero {
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        text-align: center;
         min-height: 100svh;
-        padding-bottom: 7rem;
-    }
-
-    .hero-content {
-        position: static;
-        padding: 0;
-        gap: 2.5rem;
+        min-height: 100dvh;
+        padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
     }
 
     .hero-bg-image img {
-        opacity: 0.3;
+        opacity: 0.32;
+        height: 82%;
     }
 
     .grid-item h4 {
@@ -725,7 +823,7 @@ section {
         letter-spacing: 0.1em;
         text-transform: uppercase;
         color: var(--color-ui-grey);
-        margin-bottom: 1rem;
+        margin-bottom: 0.75rem;
     }
 
     .grid-item ul {
@@ -733,51 +831,44 @@ section {
     }
 
     .grid-item ul li {
-        font-size: 1rem;
+        font-size: 0.98rem;
         font-weight: 500;
-        line-height: 2;
-    }
-
-    .scroll-down-indicator {
-        display: none;
+        line-height: 1.9;
     }
 
     #videos {
-        display: block;
-        padding: 4rem 0;
-        align-items: initial;
+        display: flex;
+        padding: 4.5rem 1.15rem;
     }
 
     #videos .container {
-        width: 85%;
+        width: 100%;
         margin: 0 auto;
         padding: 0;
     }
 
+    .section-title {
+        margin-bottom: 2rem;
+    }
+
     .video-grid {
         grid-template-columns: 1fr;
-        gap: 2.5rem;
+        gap: 2rem;
     }
 
     .video-item iframe {
-        width: 100%;
-        max-width: 100%;
-        height: auto;
-        aspect-ratio: 16 / 9;
-        border-radius: 8px;
         border: 1px solid #222;
-        margin: 0 auto;
     }
 
     .video-item h3 {
         text-align: center;
         margin-top: 0.75rem;
-        padding: 0 5%;
-        font-size: 0.9rem;
+        padding: 0 0.25rem;
+        font-size: 0.95rem;
     }
 
     #music {
-        min-height: 50vh;
+        min-height: clamp(360px, 54dvh, 480px);
         display: flex;
         align-items: center;
     }
@@ -788,65 +879,105 @@ section {
     }
 
     .catalogue-item {
-        width: 65vw;
-        height: 65vw;
-        max-width: 280px;
-        max-height: 280px;
+        width: clamp(185px, 58vw, 250px);
+        height: clamp(185px, 58vw, 250px);
         border-radius: 16px;
     }
 
     .catalogue-guidance {
-        display: none;
+        bottom: 14px;
+        gap: 0.75rem;
+        font-size: 0.78rem;
+        opacity: 0.85;
+        white-space: nowrap;
+    }
+
+    .arrow-left,
+    .arrow-right {
+        width: 14px;
+        height: 14px;
+        border-width: 0 3px 3px 0;
     }
 
     #contact {
         justify-content: center;
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
     }
 
     .contact-bottom {
         position: static;
-        margin-top: 3rem;
-        gap: 2rem;
+        margin-top: 2.75rem;
+        gap: 1.5rem;
     }
 
     .contact-headline {
-        font-size: clamp(2rem, 8vw, 2.5rem);
+        font-size: clamp(2.15rem, 10vw, 3.25rem);
     }
 
     .contact-link {
-        font-size: 1.5rem;
+        font-size: 1.1rem;
         white-space: nowrap;
     }
 
     .social-links {
-        gap: 2.5rem;
+        gap: 1.75rem;
     }
 
     .social-links a i {
-        font-size: 1.5rem;
+        font-size: 1.4rem;
+    }
+}
+
+/* --- Extra Narrow Phones (up to 360px) --- */
+@media (max-width: 360px) {
+    .hero-grid {
+        gap: 1.35rem;
     }
 
-    .dot-nav {
-        top: auto;
-        background: transparent;
-        backdrop-filter: none;
-        bottom: 0;
-        right: 0;
-        width: 100%;
-        transform: none;
-        padding: 1.5rem 0;
-        margin: 0;
-        display: flex;
-        justify-content: center;
+    .grid-item ul li {
+        font-size: 0.9rem;
+        line-height: 1.75;
     }
 
-    .dot-nav ul {
-        display: flex;
+    .contact-headline {
+        font-size: 1.9rem;
+    }
+}
+
+/* --- Short Landscape Viewports --- */
+@media (max-height: 600px) and (orientation: landscape) {
+    #hero {
+        padding-top: 5rem;
+        padding-bottom: 4.5rem;
+    }
+
+    .hero-grid {
         flex-direction: row;
-        gap: 1.2rem;
+        justify-content: space-between;
+        align-items: flex-end;
     }
 
-    .dot-nav li {
-        margin: 0;
+    .grid-item:first-child,
+    .grid-item:first-child ul {
+        text-align: left;
+    }
+
+    .grid-item:last-child,
+    .grid-item:last-child ul {
+        text-align: right;
+    }
+
+    #music {
+        min-height: 360px;
+    }
+
+    .catalogue-item {
+        width: 180px;
+        height: 180px;
+    }
+
+    .contact-bottom {
+        position: static;
+        margin-top: 2rem;
     }
 }

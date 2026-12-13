@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Kuber Bassi | Developer & Artist</title>
     <meta name="description"
         content="Kuber Bassi - A creative technologist blending code and music. Explore the Developer Portfolio for software projects or the Music Portfolio for original compositions.">
@@ -50,6 +50,7 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
@@ -70,6 +71,8 @@
 
         .split-panel {
             flex: 1;
+            min-width: 0;
+            min-height: 0;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -91,10 +94,15 @@
             text-decoration: none;
             color: var(--color-light);
             z-index: 10;
+            width: 100%;
+            height: 100%;
             display: flex;
             flex-direction: column;
+            justify-content: center;
             align-items: center;
             padding: 2rem;
+            text-align: center;
+            transition: transform 0.2s ease, opacity 0.2s ease;
         }
 
         #dev-background,
@@ -124,7 +132,7 @@
 
         .panel-heading {
             font-family: var(--font-heading);
-            font-size: clamp(2.5rem, 8vw, 5.5rem);
+            font-size: clamp(2.5rem, 6.5vw, 5.5rem);
             /* Optimized font size */
             font-weight: 700;
             text-align: center;
@@ -166,9 +174,9 @@
         .panel-subtext {
             display: block;
             font-family: var(--font-body);
-            font-size: clamp(0.9rem, 2vw, 1rem);
+            font-size: clamp(0.875rem, 1.8vw, 1.05rem);
             color: var(--color-muted);
-            margin-top: 1rem;
+            margin-top: 0.85rem;
             opacity: 0;
             transform: translateY(20px);
             transition: opacity 0.5s ease 0.2s, transform 0.5s ease 0.2s;
@@ -176,12 +184,13 @@
 
         .landing-footer {
             position: fixed;
-            bottom: 2rem;
+            bottom: max(1.25rem, env(safe-area-inset-bottom));
             left: 50%;
             transform: translateX(-50%);
             color: var(--color-muted);
-            font-size: 0.85rem;
-            z-index: 10;
+            font-size: clamp(0.72rem, 1.5vw, 0.85rem);
+            white-space: nowrap;
+            z-index: 20;
         }
 
         #transition-overlay {
@@ -229,80 +238,99 @@
             }
         }
 
+        /* --- TOUCH DEVICES (PHONES & TABLETS) --- */
+        @media (hover: none), (pointer: coarse) {
+            .panel-subtext {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            .split-panel a:active {
+                transform: scale(0.97);
+                opacity: 0.9;
+            }
+        }
+
         /* --- RESPONSIVE ADJUSTMENTS --- */
         @media (max-width: 900px) {
             .split-container {
                 flex-direction: column;
             }
 
-            .split-panel {
-                min-height: 40vh;
+            .dev-panel {
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            }
+
+            .split-panel a {
+                padding: 1.5rem;
+            }
+
+            .artist-panel a {
+                padding-bottom: calc(3rem + env(safe-area-inset-bottom));
             }
 
             .panel-heading {
-                font-size: clamp(2rem, 8vw, 3.5rem);
+                font-size: clamp(2.25rem, 9vw, 3.75rem);
             }
 
             .panel-subtext {
-                font-size: 0.95rem;
-            }
-
-            .landing-footer {
-                font-size: 0.75rem;
-                bottom: 1rem;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .split-container {
-                flex-direction: column;
-            }
-
-            .landing-footer {
-                font-size: 0.75rem;
-                bottom: 1rem;
-            }
-
-            /* Show subtext on mobile by default */
-            .panel-subtext {
+                font-size: clamp(0.875rem, 2.5vw, 1rem);
                 opacity: 1;
                 transform: translateY(0);
             }
+
+            .landing-footer {
+                font-size: 0.75rem;
+                bottom: max(0.85rem, env(safe-area-inset-bottom));
+            }
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 480px) {
             .split-panel a {
-                padding: 1rem;
+                padding: 1.25rem;
+            }
+
+            .artist-panel a {
+                padding-bottom: calc(2.75rem + env(safe-area-inset-bottom));
             }
 
             .panel-heading {
-                font-size: clamp(1.2rem, 7vw, 2.2rem);
+                font-size: clamp(2rem, 10vw, 3rem);
             }
 
             .panel-subtext {
-                font-size: 0.85rem;
+                font-size: 0.875rem;
+                margin-top: 0.65rem;
             }
 
             .landing-footer {
-                font-size: 0.7rem;
+                font-size: 0.72rem;
             }
         }
 
-        @media (max-width: 400px) {
-            .panel-heading {
-                font-size: 1rem;
+        @media (max-height: 540px) and (orientation: landscape) {
+            .split-container {
+                flex-direction: row;
             }
 
-            .panel-subtext {
-                font-size: 0.7rem;
+            .dev-panel {
+                border-bottom: none;
+                border-right: 1px solid rgba(255, 255, 255, 0.08);
+            }
+
+            .artist-panel a {
+                padding-bottom: 1.5rem;
+            }
+
+            .panel-heading {
+                font-size: clamp(1.85rem, 6vw, 3rem);
             }
 
             .landing-footer {
-                font-size: 0.6rem;
+                bottom: max(0.65rem, env(safe-area-inset-bottom));
             }
         }
     </style>
-    <link rel="icon" type="image/png" href="./dev/images/favicon.png">
     <meta name="p:domain_verify" content="bfedaffceb0a4a8c39205f430e366453" />
 </head>
 
@@ -360,47 +388,78 @@
                 const container = document.getElementById('dev-background');
                 if (!container) return;
 
-                // Use a dynamic way to get dimensions to account for responsive layout changes
-                const panelRect = container.getBoundingClientRect();
-                const gridSize = 40;
+                let touchTl = null;
+                let mouseX = -999, mouseY = -999;
+                let ticking = false;
+                let lines = [];
 
-                // Create grid lines dynamically
-                for (let i = 0; i <= panelRect.width / gridSize; i++) {
-                    const line = document.createElement('div');
-                    line.classList.add('dev-grid-line', 'vertical');
-                    line.style.setProperty('--left', `${i * gridSize}px`);
-                    container.appendChild(line);
+                function buildGrid() {
+                    if (touchTl) {
+                        touchTl.kill();
+                        touchTl = null;
+                    }
+                    container.innerHTML = '';
+
+                    const panelRect = container.getBoundingClientRect();
+                    const gridSize = window.innerWidth < 600 ? 32 : 40;
+
+                    for (let i = 0; i <= Math.ceil(panelRect.width / gridSize); i++) {
+                        const line = document.createElement('div');
+                        line.classList.add('dev-grid-line', 'vertical');
+                        line.style.setProperty('--left', `${i * gridSize}px`);
+                        container.appendChild(line);
+                    }
+                    for (let i = 0; i <= Math.ceil(panelRect.height / gridSize); i++) {
+                        const line = document.createElement('div');
+                        line.classList.add('dev-grid-line', 'horizontal');
+                        line.style.setProperty('--top', `${i * gridSize}px`);
+                        container.appendChild(line);
+                    }
+
+                    lines = container.querySelectorAll('.dev-grid-line');
+
+                    if (isTouch) {
+                        const vLines = container.querySelectorAll('.dev-grid-line.vertical');
+                        const hLines = container.querySelectorAll('.dev-grid-line.horizontal');
+
+                        touchTl = gsap.timeline({ repeat: -1, yoyo: true, defaults: { ease: 'sine.inOut' } });
+                        touchTl.to(vLines, {
+                            backgroundColor: 'rgba(59, 130, 246, 0.4)',
+                            duration: 2,
+                            stagger: { amount: 2.5, from: 'random' }
+                        }).to(hLines, {
+                            backgroundColor: 'rgba(59, 130, 246, 0.3)',
+                            duration: 2,
+                            stagger: { amount: 2.5, from: 'center' }
+                        }, "-=2");
+                    }
                 }
-                for (let i = 0; i <= panelRect.height / gridSize; i++) {
-                    const line = document.createElement('div');
-                    line.classList.add('dev-grid-line', 'horizontal');
-                    line.style.setProperty('--top', `${i * gridSize}px`);
-                    container.appendChild(line);
+
+                function updateDevGrid() {
+                    const radius = 120;
+                    lines.forEach(line => {
+                        const isVert = line.classList.contains('vertical');
+                        const linePos = parseFloat(isVert ? line.style.getPropertyValue('--left') : line.style.getPropertyValue('--top'));
+                        const dist = isVert ? Math.abs(mouseX - linePos) : Math.abs(mouseY - linePos);
+
+                        let intensity = 0;
+                        if (dist < radius) {
+                            intensity = (radius - dist) / radius;
+                        }
+                        line.style.backgroundColor = `rgba(59, 130, 246, ${0.1 + intensity * 0.4})`;
+                    });
+                    ticking = false;
                 }
 
-                if (isTouch) {
-                    // --- AUTOMATIC ANIMATION FOR TOUCH DEVICES ---
-                    const vLines = document.querySelectorAll('.dev-grid-line.vertical');
-                    const hLines = document.querySelectorAll('.dev-grid-line.horizontal');
+                buildGrid();
 
-                    const tl = gsap.timeline({ repeat: -1, yoyo: true, defaults: { ease: 'sine.inOut' } });
+                let resizeTimer;
+                window.addEventListener('resize', () => {
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(buildGrid, 150);
+                });
 
-                    tl.to(vLines, {
-                        backgroundColor: 'rgba(59, 130, 246, 0.4)',
-                        duration: 2,
-                        stagger: { amount: 2.5, from: 'random' }
-                    }).to(hLines, {
-                        backgroundColor: 'rgba(59, 130, 246, 0.3)',
-                        duration: 2,
-                        stagger: { amount: 2.5, from: 'center' }
-                    }, "-=2");
-
-                } else {
-                    // --- MOUSE-INTERACTIVE ANIMATION FOR DESKTOP ---
-                    let mouseX = -999, mouseY = -999;
-                    let ticking = false;
-                    const lines = container.querySelectorAll('.dev-grid-line');
-
+                if (!isTouch) {
                     container.addEventListener('mousemove', (e) => {
                         const rect = container.getBoundingClientRect();
                         mouseX = e.clientX - rect.left;
@@ -417,34 +476,21 @@
                             ticking = true;
                         }
                     });
-
-                    function updateDevGrid() {
-                        const radius = 120;
-                        lines.forEach(line => {
-                            const isVert = line.classList.contains('vertical');
-                            const linePos = parseFloat(isVert ? line.style.getPropertyValue('--left') : line.style.getPropertyValue('--top'));
-                            const dist = isVert ? Math.abs(mouseX - linePos) : Math.abs(mouseY - linePos);
-
-                            let intensity = 0;
-                            if (dist < radius) {
-                                intensity = (radius - dist) / radius;
-                            }
-                            line.style.backgroundColor = `rgba(59, 130, 246, ${0.1 + intensity * 0.4})`;
-                        });
-                        ticking = false;
-                    }
                 }
             }
 
             function setupArtistBackground() {
                 const container = document.getElementById('artist-background');
                 if (!container) return;
-                const numOrbs = 20;
+                const isCompact = window.innerWidth < 768;
+                const numOrbs = isCompact ? 14 : 20;
+                const baseMax = Math.min(window.innerWidth, window.innerHeight);
+                const maxOffset = Math.max(80, Math.min(200, baseMax * 0.28));
 
                 for (let i = 0; i < numOrbs; i++) {
                     const orb = document.createElement('div');
                     orb.classList.add('glowing-orb');
-                    const size = Math.random() * 150 + 50;
+                    const size = Math.random() * (isCompact ? 90 : 150) + (isCompact ? 40 : 50);
                     const hue = Math.random() * 60 + 250;
                     orb.style.width = `${size}px`;
                     orb.style.height = `${size}px`;
@@ -456,8 +502,8 @@
                     container.appendChild(orb);
 
                     gsap.to(orb, {
-                        x: `random(-200, 200)`,
-                        y: `random(-200, 200)`,
+                        x: `random(-${maxOffset}, ${maxOffset})`,
+                        y: `random(-${maxOffset}, ${maxOffset})`,
                         scale: `random(0.8, 1.2)`,
                         duration: `random(15, 25)`,
                         repeat: -1,
@@ -470,6 +516,14 @@
                     container.style.opacity = "1";
                 }, 600);
             }
+
+            // Reset transition state if restored from bfcache (browser Back button)
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted) {
+                    gsap.set('.split-container', { className: 'split-container active' });
+                    gsap.set('.split-panel, .panel-subtext, .landing-footer, .dev-grid-line, .glowing-orb, .char', { clearProps: 'all' });
+                }
+            });
 
             function splitTextIntoChars(element) {
                 if (element.dataset.split) return element.querySelectorAll('.char');
